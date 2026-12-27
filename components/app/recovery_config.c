@@ -14,6 +14,7 @@ static esp_timer_handle_t resistance_wire_off_timer;
 
 esp_err_t resistance_wire_on_time(const int time) {
     if (esp_timer_start_once(resistance_wire_off_timer, time) != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to start resistance off timer");
         return ESP_FAIL;
     }
 
@@ -23,6 +24,7 @@ esp_err_t resistance_wire_on_time(const int time) {
     app_state.wire_on = true;
     xSemaphoreGive(app_state.mutex);
 
+    ESP_LOGI(TAG, "Turned on wire");
     return ESP_OK;
 }
 
@@ -47,6 +49,8 @@ static void turn_off_resistance_timer(void *arg) {
     xSemaphoreTake(app_state.mutex, portMAX_DELAY);
     app_state.wire_on = false;
     xSemaphoreGive(app_state.mutex);
+
+    ESP_LOGI(TAG, "Turned off wire");
 }
 
 static esp_err_t setup_resistance_timer() {
